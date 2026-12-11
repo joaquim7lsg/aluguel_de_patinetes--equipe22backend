@@ -14,7 +14,7 @@ class PatinetesSerializer(serializers.ModelSerializer):
             "modelo",
             "bateria_percentual",
             "em_uso",
-            "localizacao",
+            "estacao",
             "total_km",
             "data_cadastro",
         ]
