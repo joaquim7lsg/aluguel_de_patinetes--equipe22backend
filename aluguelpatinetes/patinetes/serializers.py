@@ -1,9 +1,17 @@
 from rest_framework import serializers
 
-from .models import Patinete
+from .models import Estacao, Patinete, Usuario, Corrida
 
 
 class PatinetesSerializer(serializers.ModelSerializer):
+    estacao = serializers.PrimaryKeyRelatedField(
+        queryset=Estacao.objects.all(),
+        required=False,
+        allow_null=True,
+        error_messages={
+            "does_not_exist": "A estação com o id informado não existe.",
+        },
+    )
 
     class Meta:
 
@@ -41,3 +49,50 @@ class PatinetesSerializer(serializers.ModelSerializer):
             )
 
         return codigo_limpo
+
+
+class EstacaoSerializer(serializers.ModelSerializer):
+    class Meta:
+
+        model = Estacao
+        fields = [
+            "id",
+            "nome",
+            "endereco",
+            "capacidade",
+            "ativa",        
+        ]
+
+        read_only_fields = ["id"]
+
+
+
+class UsuarioSerializer(serializers.ModelSerializer):
+    class Meta:
+
+        model = Usuario
+        fields = [
+            "id",
+            "nome",
+            "email",
+            "cpf",
+            "saldo",        
+        ]
+
+        read_only_fields = ["id"]
+
+class CorridaSerializer(serializers.ModelSerializer):
+    class Meta:
+
+        model = Corrida
+        fields = [
+            "id",
+            "patinete",
+            "usuario",
+            "inicio",
+            "fim",
+            "distancia_km",
+            "valor",
+        ]
+
+        read_only_fields = ["id"]
