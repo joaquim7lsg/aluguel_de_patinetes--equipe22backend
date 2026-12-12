@@ -1,15 +1,34 @@
 from django.shortcuts import render
+from django.db.models.deletion import ProtectedError
 
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework import viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import APIException
 
-from .models import Patinete
-from .serializers import PatinetesSerializer
+from .models import Patinete, Estacao, Usuario, Corrida
+from .serializers import PatinetesSerializer, EstacaoSerializer, UsuarioSerializer, CorridaSerializer
 
 import json
+
+
+class ProtectedDeleteConflict(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_detail = (
+        "Não é possível excluir este registro porque está vinculado a uma ou "
+        "mais corridas."
+    )
+    default_code = "protected_delete"
+
+
+class ProtectedDeleteViewSetMixin:
+    def perform_destroy(self, instance):
+        try:
+            instance.delete()
+        except ProtectedError as error:
+            raise ProtectedDeleteConflict() from error
 
 
 @api_view(['GET'])
@@ -38,7 +57,7 @@ def patinetes_resumo(request):
     return Response(status=status.HTTP_400_BAD_REQUEST)
 
 
-class PatineteViewSet(viewsets.ModelViewSet):
+class PatineteViewSet(ProtectedDeleteViewSetMixin, viewsets.ModelViewSet):
     serializer_class = PatinetesSerializer
 
     def get_queryset(self):
@@ -61,6 +80,14 @@ class PatineteViewSet(viewsets.ModelViewSet):
             except ValueError:
                 pass
 
+        estacao_id = self.request.query_params.get("estacao")
+        if estacao_id is not None:
+            try:
+                estacao_id_int = int(estacao_id)
+                queryset = queryset.filter(estacao__id=estacao_id_int)
+            except ValueError:
+                pass
+            
         return queryset
 
     @action(detail=True, methods=["get", 'post'])
@@ -84,4 +111,20 @@ class PatineteViewSet(viewsets.ModelViewSet):
 
         serializer = self.get_serializer(patinete)
         return Response(serializer.data, status=status.HTTP_200_OK)
-        
+    
+    
+
+    
+
+class EstacaoViewSet(viewsets.ModelViewSet):
+    serializer_class = EstacaoSerializer
+    queryset = Estacao.objects.all()
+
+class UsuarioViewSet(ProtectedDeleteViewSetMixin, viewsets.ModelViewSet):
+    serializer_class = UsuarioSerializer
+    queryset = Usuario.objects.all()
+
+class CorridaViewSet(viewsets.ModelViewSet):
+    serializer_class = CorridaSerializer
+    queryset = Corrida.objects.all()
+
