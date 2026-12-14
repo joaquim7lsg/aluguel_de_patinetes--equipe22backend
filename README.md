@@ -39,7 +39,7 @@ python manage.py makemigrations
 python manage.py migrate
 python manage.py runserver
 
-A API vai rodar em http://127.0.0.1:8000/api/patinetes/ e o painel administrativo em http://127.0.0.1:8000/admin/.
+A API vai rodar em http://127.0.0.1:8000/api/ e o painel administrativo em http://127.0.0.1:8000/admin/.
 
 ## Modelos de Dados
 
@@ -80,14 +80,20 @@ Os modelos Estacao, Patinete, Usuario e Corrida estão registrados no Django Adm
 
 | Método | Endpoint | Descrição | Status |
 | :--- | :--- | :--- | :--- |
-| GET | /api/patinetes/ | Lista os patinetes (filtros: ?em_uso= e ?bateria_minima=) | 200 OK |
+| GET | /api/patinetes/ | Lista os patinetes (filtros: ?em_uso=, ?bateria_minima= e ?estacao=) | 200 OK |
 | POST | /api/patinetes/ | Cadastra um patinete novo | 201 Created / 400 |
 | GET | /api/patinetes/{id}/ | Busca um patinete pelo id | 200 OK / 404 |
 | PUT | /api/patinetes/{id}/ | Atualiza todos os campos do patinete | 200 OK / 400 / 404 |
 | PATCH | /api/patinetes/{id}/ | Atualiza parcialmente o patinete | 200 OK / 400 / 404 |
-| DELETE | /api/patinetes/{id}/ | Remove um patinete | 204 No Content / 404 |
-| POST | /api/patinetes/{id}/iniciar_corrida/ | Inicia corrida (em_uso = True) se livre e bateria >= 15% | 200 OK / 409 Conflict |
+| DELETE | /api/patinetes/{id}/ | Remove um patinete | 204 No Content / 404 / 409 |
+| GET / POST | /api/patinetes/{id}/iniciar_corrida/ | Inicia corrida (em_uso = True) se livre e bateria >= 15% | 200 OK / 409 Conflict |
 | GET | /api/patinetes/resumo/ | Retorna total em uso e média de bateria dos que estão em uso | 200 OK |
+| GET / POST | /api/estacoes/ | Lista ou cadastra estações | 200 OK / 201 Created / 400 |
+| GET / PUT / PATCH / DELETE | /api/estacoes/{id}/ | Consulta, atualiza ou remove uma estação | 200 OK / 204 / 400 / 404 |
+| GET / POST | /api/usuarios/ | Lista ou cadastra usuários | 200 OK / 201 Created / 400 |
+| GET / PUT / PATCH / DELETE | /api/usuarios/{id}/ | Consulta, atualiza ou remove um usuário | 200 OK / 204 / 400 / 404 / 409 |
+| GET / POST | /api/corridas/ | Lista ou cadastra corridas | 200 OK / 201 Created / 400 |
+| GET / PUT / PATCH / DELETE | /api/corridas/{id}/ | Consulta, atualiza ou remove uma corrida | 200 OK / 204 / 400 / 404 |
 
 ## Exemplos de uso
 
@@ -113,4 +119,4 @@ Resposta do resumo (GET /api/patinetes/resumo/):
 Para rodar os testes automatizados do Django (atualmente cobrindo PatineteModelTest e PatinetesSerializerTest):
 python manage.py test patinetes
 
-O relatório de qualidade e os arquivos de evidência também estão disponíveis no repositório para consulta e validação das rotas. 
+O relatório de qualidade e os arquivos de evidência também estão disponíveis no repositório para consulta e validação das rotas.
