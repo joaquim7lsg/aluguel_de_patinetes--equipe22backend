@@ -85,17 +85,25 @@ Os modelos Estacao, Patinete, Usuario e Corrida estão registrados no Django Adm
 | GET | /api/patinetes/{id}/ | Busca um patinete pelo id | 200 OK / 404 |
 | PUT | /api/patinetes/{id}/ | Atualiza todos os campos do patinete | 200 OK / 400 / 404 |
 | PATCH | /api/patinetes/{id}/ | Atualiza parcialmente o patinete | 200 OK / 400 / 404 |
-| DELETE | /api/patinetes/{id}/ | Remove um patinete | 204 No Content / 404 / 409 |
+| DELETE | /api/patinetes/{id}/ | Remove um patinete (409 se houver corrida vinculada) | 204 No Content / 404 / 409 |
 | GET / POST | /api/patinetes/{id}/iniciar_corrida/ | Inicia corrida (em_uso = True) se livre e bateria >= 15% | 200 OK / 409 Conflict |
 | GET | /api/patinetes/resumo/ | Retorna total em uso e média de bateria dos que estão em uso | 200 OK |
 | GET / POST | /api/estacoes/ | Lista ou cadastra estações | 200 OK / 201 Created / 400 |
 | GET / PUT / PATCH / DELETE | /api/estacoes/{id}/ | Consulta, atualiza ou remove uma estação | 200 OK / 204 / 400 / 404 |
 | GET / POST | /api/usuarios/ | Lista ou cadastra usuários | 200 OK / 201 Created / 400 |
-| GET / PUT / PATCH / DELETE | /api/usuarios/{id}/ | Consulta, atualiza ou remove um usuário | 200 OK / 204 / 400 / 404 / 409 |
+| GET / PUT / PATCH / DELETE | /api/usuarios/{id}/ | Consulta, atualiza ou remove um usuário (409 se houver corrida vinculada) | 200 OK / 204 / 400 / 404 / 409 |
 | GET / POST | /api/corridas/ | Lista ou cadastra corridas | 200 OK / 201 Created / 400 |
 | GET / PUT / PATCH / DELETE | /api/corridas/{id}/ | Consulta, atualiza ou remove uma corrida | 200 OK / 204 / 400 / 404 |
 
 ## Exemplos de uso
+
+Criar estação (POST /api/estacoes/):
+{
+  "nome": "Estação Centro",
+  "endereco": "Av. Principal, 100",
+  "capacidade": 15,
+  "ativa": true
+}
 
 Criar patinete (POST /api/patinetes/):
 {
@@ -103,16 +111,33 @@ Criar patinete (POST /api/patinetes/):
   "modelo": "Xiaomi M365",
   "bateria_percentual": 80,
   "em_uso": false,
-  "estacao": null,
+  "estacao": 1,
   "total_km": "0.0"
 }
-(Caso exista uma estação cadastrada, passe o id dela no campo "estacao", por exemplo: "estacao": 1.)
+
+Criar usuário (POST /api/usuarios/):
+{
+  "nome": "Maria Silva",
+  "email": "maria@exemplo.com",
+  "cpf": "12345678901",
+  "saldo": "50.00"
+}
+
+Criar corrida (POST /api/corridas/):
+{
+  "patinete": 1,
+  "usuario": 1,
+  "distancia_km": "2.50",
+  "valor": "7.50"
+}
 
 Resposta do resumo (GET /api/patinetes/resumo/):
 {
   "quantidade_em_uso": 1,
   "media_bateria_em_uso": 80.0
 }
+
+Nota sobre exclusão: tentar excluir um patinete ou usuário que já possui corridas vinculadas retorna status 409 Conflict.
 
 ## Testes
 
