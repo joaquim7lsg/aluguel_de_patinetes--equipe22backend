@@ -96,7 +96,7 @@ class PatineteViewSet(ProtectedDeleteViewSetMixin, viewsets.ModelViewSet):
 
         if patinete.em_uso:
             return Response(
-                {'detail': 'O patinete ja está  em uso.'},
+                {'detail': 'O patinete já está em uso.'},
                 status=status.HTTP_409_CONFLICT,
             )
 
