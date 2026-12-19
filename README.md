@@ -1,147 +1,210 @@
-# Aluguel de Patinetes - Equipe 22
+# API de Aluguel de Patinetes — Equipe 22 (Programa Trilhas)
 
-Projeto back-end feito em Python com Django e Django REST Framework para gerenciar o aluguel de patinetes elétricos, estações, usuários e corridas.
+API REST desenvolvida em Django e Django REST Framework para gerenciamento de patinetes, estações, usuários e corridas, no âmbito do Programa Trilhas (FAPEMA / SECTI / Inova Maranhão).
 
-## Equipe
+## Integrantes e papéis
 
-- Eduane Silva da Conceição - Documentação (README.md) e organização do repositório
-- Joaquim Lourenço - Liderança, integração do repositório e revisão geral
-- Rômulo Marinho Mendes - Views, filtros, ação iniciar_corrida e rota resumo
-- Marlyson Sousa Pereira - Models (Patinete, Estacao, Usuario, Corrida), serializers, migrations e Django Admin
-- Naira Vitória Rosa Costa - Testes, coleção no Postman e relatório de qualidade
+| Integrante | Papel |
+|---|---|
+| Joaquim Lourenço da Silva Gonçalves | Liderança, arquitetura e integração |
+| Marlyson Sousa Pereira | Modelagem, serializers, admin e testes |
+| Rômulo Marinho Mendes | Views, rotas, regras de negócio e merges |
+| Eduane Silva da Conceição | Documentação e revisão do README |
+| Naira Vitória Rosa Costa | Testes no Postman e relatórios de qualidade |
 
-## Tecnologias
+## Estrutura do projeto
 
-- Python 3
-- Django 6.1.3
-- Django REST Framework
-- SQLite
+- `aluguelpatinetes/config/`: configurações do projeto Django (`pt-br`, `America/Sao_Paulo`, prefixo `/api/`).
+- `aluguelpatinetes/patinetes/`: app principal (`models.py`, `serializers.py`, `views.py`, `urls.py`, `admin.py`, `tests.py`).
+- `aluguelpatinetes/docker-compose.yml` e `.env.example`: configuração de ambiente e banco MySQL.
+- `relatorios/`: coleção do Postman (`API Patinetes- Testes de Qualidade - Equipe 22.postman_collection`) e `Relatório_testes.md`.
+- `requirements.txt`: dependências do projeto.
 
-## Como rodar o projeto
+## Instalação e execução
 
-1. Clonar o repositório e entrar na pasta:
-git clone https://github.com/joaquim7lsg/aluguel_de_patinetes--equipe22backend.git
+1. Clonar o repositório:
+
+```bash
+git clone [https://github.com/joaquim7lsg/aluguel_de_patinetes--equipe22backend.git](https://github.com/joaquim7lsg/aluguel_de_patinetes--equipe22backend.git)
 cd aluguel_de_patinetes--equipe22backend
+```
 
 2. Criar e ativar o ambiente virtual:
-python -m venv venv
-Windows (PowerShell):
-.\venv\Scripts\Activate.ps1
-Linux/Mac:
-source venv/bin/activate
+
+```bash
+python -m venv .venv
+# Linux/macOS
+source .venv/bin/activate
+# Windows (PowerShell)
+.venv\Scripts\Activate.ps1
+```
 
 3. Instalar as dependências:
-pip install django djangorestframework
 
-4. Rodar as migrations e subir o servidor:
+```bash
+pip install -r requirements.txt
+```
+
+4. Configurar variáveis de ambiente (copie `aluguelpatinetes/.env.example` para `.env` e ajuste as credenciais, incluindo `SECRET_KEY` e dados do banco).
+
+5. Entrar na pasta do projeto e aplicar as migrações:
+
+```bash
 cd aluguelpatinetes
-python manage.py makemigrations
 python manage.py migrate
+```
+
+6. Criar usuário administrativo (opcional, para acessar o `/admin/`):
+
+```bash
+python manage.py createsuperuser
+```
+
+7. Subir o servidor:
+
+```bash
 python manage.py runserver
+```
 
-A API vai rodar em http://127.0.0.1:8000/api/ e o painel administrativo em http://127.0.0.1:8000/admin/.
+8. Executar os testes automatizados:
 
-## Modelos de Dados
+```bash
+python manage.py test
+```
 
-### Estacao
-- nome: nome da estação (até 80 caracteres)
-- endereco: endereço da estação (até 200 caracteres)
-- capacidade: quantidade máxima de patinetes (inteiro positivo)
-- ativa: booleano (True por padrão)
+## Endpoints principais
 
-### Patinete
-- codigo: texto único (até 20 caracteres, padronizado em maiúsculo e sem espaços extras)
-- modelo: modelo do patinete (até 100 caracteres)
-- bateria_percentual: inteiro de 0 a 100 (padrão 100)
-- em_uso: booleano (False por padrão)
-- estacao: chave estrangeira opcional (ForeignKey) vinculada a Estacao (null=True, blank=True, on_delete=SET_NULL)
-- total_km: quilometragem rodada (decimal, padrão 0)
-- data_cadastro: data e hora preenchidas automaticamente
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/api/patinetes/` | Lista patinetes (suporta `?em_uso=` e `?bateria_minima=`) |
+| `POST` | `/api/patinetes/` | Cadastra um patinete |
+| `GET` | `/api/patinetes/{id}/` | Detalha um patinete |
+| `PUT` | `/api/patinetes/{id}/` | Atualiza todos os campos do patinete |
+| `PATCH` | `/api/patinetes/{id}/` | Atualiza campos específicos do patinete |
+| `DELETE` | `/api/patinetes/{id}/` | Remove um patinete |
+| `GET` | `/api/patinetes/resumo/` | Retorna quantidade em uso e média de bateria |
+| `POST` | `/api/patinetes/{id}/iniciar_corrida/` | Inicia corrida (`em_uso=true`) |
+| `POST` | `/api/patinetes/{id}/finalizar_corrida/` | Finaliza corrida ativa (`em_uso=false`) |
+| `GET/POST/...` | `/api/estacoes/`, `/api/usuarios/`, `/api/corridas/` | Recursos gerenciados pelo router |
 
-### Usuario
-- nome: nome completo do usuário (até 120 caracteres)
-- email: e-mail único
-- cpf: CPF único (11 dígitos)
-- saldo: saldo disponível (decimal, padrão 0)
+## Exemplos de requisição e resposta
 
-### Corrida
-- patinete: chave estrangeira (ForeignKey) vinculada a Patinete (on_delete=PROTECT)
-- usuario: chave estrangeira (ForeignKey) vinculada a Usuario (on_delete=PROTECT)
-- inicio: data e hora de início da corrida (padrão timezone.now)
-- fim: data e hora de término da corrida (null=True, blank=True)
-- distancia_km: distância percorrida em km (decimal, padrão 0)
-- valor: valor total da corrida (decimal, padrão 0)
+### Listar patinetes (`GET /api/patinetes/?em_uso=false&bateria_minima=20`)
 
-## Painel Administrativo (Django Admin)
+Resposta `200 OK`:
 
-Os modelos Estacao, Patinete, Usuario e Corrida estão registrados no Django Admin (/admin/) com listagem, filtros e busca configurados (incluindo data_cadastro como somente leitura e paginação de 20 itens em Patinete).
+```json
+[
+  {
+    "id": 1,
+    "codigo": "P01",
+    "modelo": "Xiaomi Pro 2",
+    "bateria_percentual": 85,
+    "em_uso": false,
+    "localizacao": "Centro",
+    "total_km": 12.5,
+    "data_cadastro": "2026-12-04T12:00:00-03:00"
+  }
+]
+```
 
-## Endpoints da API
+### Detalhar patinete (`GET /api/patinetes/1/`)
 
-| Método | Endpoint | Descrição | Status |
-| :--- | :--- | :--- | :--- |
-| GET | /api/patinetes/ | Lista os patinetes (filtros: ?em_uso=, ?bateria_minima= e ?estacao=) | 200 OK |
-| POST | /api/patinetes/ | Cadastra um patinete novo | 201 Created / 400 |
-| GET | /api/patinetes/{id}/ | Busca um patinete pelo id | 200 OK / 404 |
-| PUT | /api/patinetes/{id}/ | Atualiza todos os campos do patinete | 200 OK / 400 / 404 |
-| PATCH | /api/patinetes/{id}/ | Atualiza parcialmente o patinete | 200 OK / 400 / 404 |
-| DELETE | /api/patinetes/{id}/ | Remove um patinete (409 se houver corrida vinculada) | 204 No Content / 404 / 409 |
-| GET / POST | /api/patinetes/{id}/iniciar_corrida/ | Inicia corrida (em_uso = True) se livre e bateria >= 15% | 200 OK / 409 Conflict |
-| GET | /api/patinetes/resumo/ | Retorna total em uso e média de bateria dos que estão em uso | 200 OK |
-| GET / POST | /api/estacoes/ | Lista ou cadastra estações | 200 OK / 201 Created / 400 |
-| GET / PUT / PATCH / DELETE | /api/estacoes/{id}/ | Consulta, atualiza ou remove uma estação | 200 OK / 204 / 400 / 404 |
-| GET / POST | /api/usuarios/ | Lista ou cadastra usuários | 200 OK / 201 Created / 400 |
-| GET / PUT / PATCH / DELETE | /api/usuarios/{id}/ | Consulta, atualiza ou remove um usuário (409 se houver corrida vinculada) | 200 OK / 204 / 400 / 404 / 409 |
-| GET / POST | /api/corridas/ | Lista ou cadastra corridas | 200 OK / 201 Created / 400 |
-| GET / PUT / PATCH / DELETE | /api/corridas/{id}/ | Consulta, atualiza ou remove uma corrida | 200 OK / 204 / 400 / 404 |
+Resposta `200 OK`:
 
-## Exemplos de uso
-
-Criar estação (POST /api/estacoes/):
+```json
 {
-  "nome": "Estação Centro",
-  "endereco": "Av. Principal, 100",
-  "capacidade": 15,
-  "ativa": true
-}
-
-Criar patinete (POST /api/patinetes/):
-{
-  "codigo": "PAT001",
-  "modelo": "Xiaomi M365",
-  "bateria_percentual": 80,
+  "id": 1,
+  "codigo": "P01",
+  "modelo": "Xiaomi Pro 2",
+  "bateria_percentual": 85,
   "em_uso": false,
-  "estacao": 1,
-  "total_km": "0.0"
+  "localizacao": "Centro",
+  "total_km": 12.5,
+  "data_cadastro": "2026-12-04T12:00:00-03:00"
 }
+```
 
-Criar usuário (POST /api/usuarios/):
+### Cadastrar patinete (`POST /api/patinetes/`)
+
+Requisição:
+
+```json
 {
-  "nome": "Maria Silva",
-  "email": "maria@exemplo.com",
-  "cpf": "12345678901",
-  "saldo": "50.00"
+  "codigo": " p01 ",
+  "modelo": "Xiaomi Pro 2",
+  "bateria_percentual": 90,
+  "em_uso": false,
+  "localizacao": "Lagoa",
+  "total_km": 0
 }
+```
 
-Criar corrida (POST /api/corridas/):
+Resposta `201 Created`:
+
+```json
 {
-  "patinete": 1,
-  "usuario": 1,
-  "distancia_km": "2.50",
-  "valor": "7.50"
+  "id": 2,
+  "codigo": "P01",
+  "modelo": "Xiaomi Pro 2",
+  "bateria_percentual": 90,
+  "em_uso": false,
+  "localizacao": "Lagoa",
+  "total_km": 0,
+  "data_cadastro": "2026-12-04T12:05:00-03:00"
 }
+```
 
-Resposta do resumo (GET /api/patinetes/resumo/):
+### Atualizar patinete (`PUT /api/patinetes/1/` e `PATCH /api/patinetes/1/`)
+
+Requisição (`PATCH`):
+
+```json
+{
+  "localizacao": "Renascença"
+}
+```
+
+Resposta `200 OK`:
+
+```json
+{
+  "id": 1,
+  "codigo": "P01",
+  "modelo": "Xiaomi Pro 2",
+  "bateria_percentual": 85,
+  "em_uso": false,
+  "localizacao": "Renascença",
+  "total_km": 12.5,
+  "data_cadastro": "2026-12-04T12:00:00-03:00"
+}
+```
+
+### Remover patinete (`DELETE /api/patinetes/1/`)
+
+Resposta `204 No Content`.
+
+### Resumo (`GET /api/patinetes/resumo/`)
+
+Resposta `200 OK`:
+
+```json
 {
   "quantidade_em_uso": 1,
-  "media_bateria_em_uso": 80.0
+  "media_bateria_em_uso": 78.0
 }
+```
 
-Nota sobre exclusão: tentar excluir um patinete ou usuário que já possui corridas vinculadas retorna status 409 Conflict.
+### Iniciar e finalizar corrida (`POST /api/patinetes/1/iniciar_corrida/` e `POST /api/patinetes/1/finalizar_corrida/`)
 
-## Testes
+Resposta `200 OK` na abertura/encerramento válido, `409 Conflict` quando há conflito de estado/corrida e `404 Not Found` quando o registro não existe.
 
-Para rodar os testes automatizados do Django (atualmente cobrindo PatineteModelTest e PatinetesSerializerTest):
-python manage.py test patinetes
+### Respostas de erro comuns
 
-O relatório de qualidade e os arquivos de evidência também estão disponíveis no repositório para consulta e validação das rotas.
+- `400 Bad Request`: validação falhou (ex.: bateria fora de 0–100, código duplicado ou parâmetro de filtro inválido).
+- `404 Not Found`: registro inexistente.
+- `409 Conflict`: conflito de regra de negócio na corrida.
+
+## Evidências e testes
+
+A coleção do Postman (`API Patinetes- Testes de Qualidade - Equipe 22.postman_collection`) e o `Relatório_testes.md` estão em `relatorios/`.
