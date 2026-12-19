@@ -3,7 +3,7 @@ from rest_framework import serializers
 from .models import Estacao, Patinete, Usuario, Corrida
 
 
-class PatinetesSerializer(serializers.ModelSerializer):
+class PatineteSerializer(serializers.ModelSerializer):
     estacao = serializers.PrimaryKeyRelatedField(
         queryset=Estacao.objects.all(),
         required=False,
@@ -33,6 +33,13 @@ class PatinetesSerializer(serializers.ModelSerializer):
         if value < 0 or value > 100:
             raise serializers.ValidationError(
                 "O percentual da bateria deve estar entre 0 e 100."
+            )
+        return value
+
+    def validate_total_km(self, value):
+        if value < 0:
+            raise serializers.ValidationError(
+                "A quilometragem total não pode ser negativa."
             )
         return value
 
