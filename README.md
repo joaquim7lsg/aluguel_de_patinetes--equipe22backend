@@ -15,7 +15,7 @@ Projeto back-end feito em Python com Django e Django REST Framework para gerenci
 - Python 3
 - Django 6.1.3
 - Django REST Framework
-- SQLite
+- MySQL
 
 ## Como rodar o projeto
 
@@ -31,11 +31,23 @@ Linux/Mac:
 source venv/bin/activate
 
 3. Instalar as dependências:
-pip install django djangorestframework
+pip install -r requirements.txt
 
-4. Rodar as migrations e subir o servidor:
+4. Preparar as variáveis de ambiente:
+Na raiz do repositório, copie o exemplo:
+Windows (PowerShell):
+Copy-Item aluguelpatinetes\.env.example aluguelpatinetes\.env
+Linux/Mac:
+cp aluguelpatinetes/.env.example aluguelpatinetes/.env
+
+Gere uma chave secreta:
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+
+No Windows, também é possível usar `py -3 -c` no lugar de `python -c`.
+Copie o valor gerado para `SECRET_KEY` no arquivo `aluguelpatinetes/.env`, substituindo o placeholder. Não compartilhe nem versione esse arquivo. Configure também as credenciais do MySQL no `.env` e deixe o servidor MySQL em execução.
+
+5. Rodar as migrations e subir o servidor:
 cd aluguelpatinetes
-python manage.py makemigrations
 python manage.py migrate
 python manage.py runserver
 
