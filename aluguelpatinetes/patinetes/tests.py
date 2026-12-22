@@ -1,7 +1,7 @@
 from django.test import TestCase
 
 from .models import Patinete
-from .serializers import PatinetesSerializer
+from .serializers import PatineteSerializer
 
 
 class PatineteModelTest(TestCase):
@@ -33,16 +33,16 @@ class PatinetesSerializerTest(TestCase):
         return dados
 
     def test_dados_validos(self):
-        serializer = PatinetesSerializer(data=self.dados_validos())
+        serializer = PatineteSerializer(data=self.dados_validos())
         self.assertTrue(serializer.is_valid(), serializer.errors)
 
     def test_bateria_acima_de_100_e_invalida(self):
-        serializer = PatinetesSerializer(data=self.dados_validos(bateria_percentual=101))
+        serializer = PatineteSerializer(data=self.dados_validos(bateria_percentual=101))
         self.assertFalse(serializer.is_valid())
         self.assertIn("bateria_percentual", serializer.errors)
 
     def test_bateria_negativa_e_invalida(self):
-        serializer = PatinetesSerializer(data=self.dados_validos(bateria_percentual=-1))
+        serializer = PatineteSerializer(data=self.dados_validos(bateria_percentual=-1))
         self.assertFalse(serializer.is_valid())
         self.assertIn("bateria_percentual", serializer.errors)
 
@@ -50,6 +50,6 @@ class PatinetesSerializerTest(TestCase):
         Patinete.objects.create(
             codigo="PAT001", modelo="Xiaomi M365"
         )
-        serializer = PatinetesSerializer(data=self.dados_validos())
+        serializer = PatineteSerializer(data=self.dados_validos())
         self.assertFalse(serializer.is_valid())
         self.assertIn("codigo", serializer.errors)
