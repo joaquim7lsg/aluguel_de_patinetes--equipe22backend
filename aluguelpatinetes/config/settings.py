@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from email.policy import default
 from pathlib import Path
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -77,6 +78,14 @@ import os
 from dotenv import load_dotenv
 
 load_dotenv(BASE_DIR / '.env')
+
+SECRET_KEY = os.getenv("SECRET_KEY")
+if not SECRET_KEY:
+    raise ImproperlyConfigured(
+        'SECRET_KEY ausente. Gere com: python -c "from django.core.management.utils '
+        'import get_random_secret_key; print(get_random_secret_key())" e coloque '
+        "o resultado no arquivo .env."
+    )
 
 DATABASES = {
     'default': {
